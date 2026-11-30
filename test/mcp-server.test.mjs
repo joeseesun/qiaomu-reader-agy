@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { get as httpGet } from 'node:http';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
+import { createSubtleDigestShim, mcpRemoteApi } from '../src/agy/mcp-bridge.js';
 import { STARTER_BOOKS } from '../media/starter-books.js';
 import { navigationPdf } from './fixtures/pdf-fixtures.mjs';
 
@@ -206,8 +208,61 @@ test('bundled MCP stdio server handles tools, preview HTTP streaming, reading co
       arguments: { method: 'evalArbitrary', args: [] },
     });
     assert.equal(badRpc.structuredContent.ok, false);
+
+    // Oversized fontAction read (zhuque ~900 KB) uses previewUrl and hydrates cleanly
+    const fontRead = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'fontAction', args: [{ kind: 'read', id: 'zhuque' }] },
+    });
+    assert.equal(fontRead.structuredContent.ok, true);
+    if (fontRead.structuredContent.value.previewUrl) {
+      assert.equal(fontRead.structuredContent.value.base64, undefined);
+      const fontResp = await fetch(fontRead.structuredContent.value.previewUrl);
+      assert.equal(fontResp.status, 200);
+      const fontBuf = Buffer.from(await fontResp.arrayBuffer());
+      assert.equal(createHash('sha256').update(fontBuf).digest('hex'), fontRead.structuredContent.value.sha256);
+    }
   } finally {
     await client.close();
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('Reader mcp-bridge crypto.subtle shim and fontAction preview hydration work', async () => {
+  const shim = createSubtleDigestShim();
+  const sample = Buffer.from('qiaomu-reader-crypto-test-'.repeat(20));
+  assert.equal(
+    Buffer.from(await shim.digest('SHA-256', sample)).toString('hex'),
+    createHash('sha256').update(sample).digest('hex'),
+  );
+  assert.equal(
+    Buffer.from(await shim.digest('SHA-1', sample)).toString('hex'),
+    createHash('sha1').update(sample).digest('hex'),
+  );
+
+  const fontBytes = Buffer.from('wOF2test-font-bytes');
+  const api = mcpRemoteApi(
+    {
+      callServerTool: async () => ({
+        structuredContent: {
+          ok: true,
+          value: {
+            id: 'zhuque',
+            format: 'woff2',
+            sha256: createHash('sha256').update(fontBytes).digest('hex'),
+            previewUrl: 'http://127.0.0.1:41235/blob/f1?token=t',
+          },
+        },
+      }),
+    },
+    ['fontAction'],
+    {
+      fetchImpl: async (url) => {
+        assert.equal(url, 'http://127.0.0.1:41235/blob/f1?token=t');
+        return { ok: true, status: 200, arrayBuffer: async () => fontBytes.buffer.slice(fontBytes.byteOffset, fontBytes.byteOffset + fontBytes.byteLength) };
+      },
+    },
+  );
+  const out = await api.fontAction({ kind: 'read', id: 'zhuque' });
+  assert.equal(out.base64, fontBytes.toString('base64'));
 });

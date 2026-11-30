@@ -113448,7 +113448,7 @@ var init_pdf_worker = __esm({
 });
 
 // src/agy/mcp-server.mjs
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomUUID as randomUUID5, timingSafeEqual } from "node:crypto";
 import { existsSync, lstatSync as lstatSync3, readFileSync as readFileSync3, realpathSync } from "node:fs";
 import { readFile as readFile4 } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -129970,10 +129970,22 @@ function isInside2(parent, candidate) {
 }
 async function startPreviewServer({ host, staticDir = resolveStaticDir() } = {}) {
   const token = randomBytes(24).toString("hex");
+  const blobs = /* @__PURE__ */ new Map();
+  let blobBytes = 0;
+  const evictBlobs = () => {
+    while (blobs.size > 32 || blobBytes > 128 * 1024 * 1024) {
+      const oldest = blobs.keys().next().value;
+      if (!oldest) break;
+      const entry = blobs.get(oldest);
+      blobs.delete(oldest);
+      blobBytes -= entry?.bytes?.byteLength || 0;
+    }
+  };
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, X-Preview-Token, Content-Type",
+    "Cross-Origin-Resource-Policy": "cross-origin",
     "X-Content-Type-Options": "nosniff"
   };
   const server = createServer(async (req, res) => {
@@ -130062,6 +130074,23 @@ async function startPreviewServer({ host, staticDir = resolveStaticDir() } = {})
       }
       return;
     }
+    if (pathname.startsWith("/blob/")) {
+      const blobId = decodeURIComponent(pathname.slice("/blob/".length));
+      const entry = blobs.get(blobId);
+      if (!entry) {
+        res.writeHead(404, { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ error: "Blob expired" }));
+        return;
+      }
+      res.writeHead(200, {
+        ...corsHeaders,
+        "Content-Type": entry.mimeType,
+        "Content-Length": entry.bytes.byteLength,
+        "Cache-Control": "no-store"
+      });
+      res.end(method === "HEAD" ? void 0 : entry.bytes);
+      return;
+    }
     if (pathname.startsWith("/static/")) {
       const rawRel = pathname.slice("/static/".length);
       let rel;
@@ -130126,7 +130155,17 @@ async function startPreviewServer({ host, staticDir = resolveStaticDir() } = {})
       const sep = clean.includes("?") ? "&" : "?";
       return `${origin}${clean}${sep}token=${encodeURIComponent(token)}`;
     },
+    registerBytes(bytes, mimeType = "application/octet-stream") {
+      const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
+      const id = randomUUID5();
+      blobs.set(id, { bytes: buf, mimeType });
+      blobBytes += buf.byteLength;
+      evictBlobs();
+      return `${origin}/blob/${id}?token=${encodeURIComponent(token)}`;
+    },
     close: async () => {
+      blobs.clear();
+      blobBytes = 0;
       server.closeAllConnections?.();
       await new Promise((resolve) => server.close(() => resolve()));
     }
@@ -130441,6 +130480,17 @@ function createMcpRuntime(options = {}) {
           const preview = await ensurePreview();
           if (preview) {
             value = { ...value, previewOrigin: preview.origin, previewToken: preview.token };
+          }
+        }
+        if (method === "fontAction" && typeof value?.base64 === "string") {
+          const bytes = Buffer.from(value.base64, "base64");
+          if (bytes.byteLength > 500 * 1024) {
+            const preview = await ensurePreview();
+            if (preview) {
+              const mimeType = value.format === "woff2" ? "font/woff2" : value.format === "woff" ? "font/woff" : value.format === "otf" ? "font/otf" : "font/ttf";
+              const previewUrl = preview.registerBytes(bytes, mimeType);
+              value = { ...value, base64: void 0, previewUrl };
+            }
           }
         }
         return {
