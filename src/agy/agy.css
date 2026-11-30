@@ -4,14 +4,15 @@ html,
 body,
 #app {
   --dsw-alias-bg-base: var(--color-background-primary, #ffffff);
-  --dsw-alias-bg-layer-1: var(--color-background-primary, #ffffff);
-  --dsw-alias-bg-layer-2: var(--color-background-secondary, #f5f5f5);
-  --dsw-alias-bg-overlay: var(--color-background-tertiary, #ececec);
+  --dsw-alias-bg-layer-1: var(--color-background-secondary, #f7f7f7);
+  --dsw-alias-bg-layer-2: var(--color-background-tertiary, #efefef);
+  --dsw-alias-bg-overlay: var(--color-background-primary, #ffffff);
   --dsw-alias-border-l1: var(--color-border-primary, #e2e2e2);
   --dsw-alias-border-l2: var(--color-border-secondary, #d4d4d4);
   --dsw-alias-brand-primary: var(--color-ring-primary, #526775);
   --dsw-alias-label-primary: var(--color-text-primary, #1f1f1f);
   --dsw-alias-label-secondary: var(--color-text-secondary, #6b7280);
+  --dsw-alias-label-tertiary: var(--color-text-tertiary, #9ca3af);
   --dsw-alias-state-error-primary: var(--color-text-danger, #c62828);
   --dsw-alias-state-success-primary: var(--color-text-success, #2e7d32);
   --dsw-alias-state-warn-primary: var(--color-text-warning, #b26a00);
@@ -22,14 +23,15 @@ body,
 html[data-theme="dark"],
 .theme-dark {
   --dsw-alias-bg-base: var(--color-background-primary, #161616);
-  --dsw-alias-bg-layer-1: var(--color-background-primary, #161616);
-  --dsw-alias-bg-layer-2: var(--color-background-secondary, #222222);
-  --dsw-alias-bg-overlay: var(--color-background-tertiary, #292929);
+  --dsw-alias-bg-layer-1: var(--color-background-secondary, #1e1e1e);
+  --dsw-alias-bg-layer-2: var(--color-background-tertiary, #262626);
+  --dsw-alias-bg-overlay: var(--color-background-secondary, #222222);
   --dsw-alias-border-l1: var(--color-border-primary, #303030);
   --dsw-alias-border-l2: var(--color-border-secondary, #404040);
   --dsw-alias-brand-primary: var(--color-ring-primary, #8aa4b6);
   --dsw-alias-label-primary: var(--color-text-primary, #ececec);
   --dsw-alias-label-secondary: var(--color-text-secondary, #a3a3a3);
+  --dsw-alias-label-tertiary: var(--color-text-tertiary, #737373);
   --dsw-alias-state-error-primary: var(--color-text-danger, #ef5350);
   --dsw-alias-state-success-primary: var(--color-text-success, #66bb6a);
   --dsw-alias-state-warn-primary: var(--color-text-warning, #ffa726);
@@ -40,6 +42,7 @@ html[data-theme="dark"],
 html,
 body,
 #app {
+  width: 100%;
   height: 100%;
   margin: 0;
   padding: 0;
