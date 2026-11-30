@@ -1,0 +1,47 @@
+{
+  "name": "qiaomu-reader-agy",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Qiaomu Reader plugin for Antigravity (MCP App + MCP Server + Skills)",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "books": "node scripts/make-starter-books.mjs",
+    "resources": "node scripts/generate-pdf-resources.mjs",
+    "check": "npm run build && npm test && node scripts/verify-plugin.mjs"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "marked": "18.1.2",
+    "parse5": "8.0.1",
+    "pdfjs-dist": "^6.2.108",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "esbuild": "0.28.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joeseesun/qiaomu-reader-agy.git"
+  },
+  "homepage": "https://github.com/joeseesun/qiaomu-reader-agy#readme",
+  "bugs": {
+    "url": "https://github.com/joeseesun/qiaomu-reader-agy/issues"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "mcp-app",
+    "qiaomu",
+    "epub",
+    "reader"
+  ]
+}
