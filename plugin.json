@@ -1,0 +1,27 @@
+{
+  "name": "qiaomu-reader",
+  "displayName": "乔木阅读",
+  "version": "0.1.0",
+  "description": "乔木阅读 Antigravity 插件：EPUB/PDF/TXT/Markdown/HTML 多格式沉浸式阅读器、四色划线批注、TTS 朗读、生词本与 Agent 伴读。Qiaomu Reader for Antigravity.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开乔木阅读面板，浏览书库或继续阅读",
+    "把当前工作区里的 EPUB 或 PDF 文档导入乔木阅读书库并打开",
+    "读取我在这本书里的划线和阅读笔记，并整理成结构化读书摘要"
+  ],
+  "author": {
+    "name": "向阳乔木 (Joe)",
+    "url": "https://github.com/joeseesun"
+  },
+  "homepage": "https://github.com/joeseesun/qiaomu-reader-agy",
+  "repository": "https://github.com/joeseesun/qiaomu-reader-agy",
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "antigravity-plugin",
+    "mcp-app",
+    "qiaomu",
+    "epub",
+    "pdf",
+    "reader"
+  ]
+}
